@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprovar produto — Bohrer 3D</title>
+<style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0f0f10;color:#f5f5f5}main{max-width:760px;margin:0 auto;padding:24px 18px}label{display:block;margin-top:12px;font-size:13px;color:#bbb}input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;margin-top:4px}button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-weight:800;background:#ff7a1a;color:#000;margin-top:14px}a{color:#ff7a1a}pre{background:#111;border:1px solid #333;border-radius:10px;padding:14px;white-space:pre-wrap;word-break:break-all}</style>
+</head>
+<body><main>
+<h1>Aprovar produto na loja</h1>
+<p>Esta página é a ponte entre o card e a vitrine. O site da Vercel é estático: aprovar aqui <strong>não publica sozinho para todos os visitantes</strong>. O fluxo real é:</p>
+<ol>
+<li>Tu preenche o produto abaixo e gera o JSON.</li>
+<li>Tu me manda esse JSON (ou edita <code>products.json</code> direto no repo).</li>
+<li>Eu adiciono o produto em <code>products.json</code>, faço push na <code>main</code>, e a Vercel redeploya a loja automaticamente.</li>
+</ol>
+<p>Produto sem preço fica como “Sob consulta” — nunca inventar preço na vitrine.</p>
+<label>Nome do produto<input id="name" placeholder="Ex.: Suporte para fone"></label>
+<label>Categoria<input id="category" placeholder="Tech / peças, Decoração, Sob encomenda"></label>
+<label>Descrição<textarea id="desc" rows="3"></textarea></label>
+<label>Preço em R$ (deixa vazio se for sob consulta)<input id="price" type="number" step="0.01" min="0"></label>
+<label>Cor padrão<select id="color"><option value="preto">Preto</option><option value="branco">Branco</option><option value="vermelho-silk">Vermelho Silk</option><option value="laranja" selected>Laranja</option><option value="verde-militar">Verde militar</option></select></label>
+<button onclick="generate()">Gerar JSON do produto</button>
+<pre id="out">Preenche os campos e clica em “Gerar JSON”.</pre>
+<button onclick="copyJson()">Copiar JSON</button>
+<p><a href="index.html">← Voltar para a loja</a></p>
+<script>
+function generate(){
+  const id = (document.getElementById('name').value||'produto').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'produto';
+  const price = document.getElementById('price').value;
+  const obj = {id, name: document.getElementById('name').value, category: document.getElementById('category').value, description: document.getElementById('desc').value, price: price ? Number(price) : null, price_label: price ? undefined : 'Sob consulta', approved: true};
+  document.getElementById('out').textContent = JSON.stringify(obj, null, 2);
+}
+function copyJson(){ navigator.clipboard.writeText(document.getElementById('out').textContent).then(()=>alert('JSON copiado.')); }
+</script>
+</main></body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bohrer 3D — Impressão 3D personalizada</title>
+<meta name="description" content="Bohrer 3D (nome provisório) — Impressão 3D personalizada de uma cor, sob encomenda. Novo Hamburgo, RS. Envio para todo o Brasil. Pagamento só por Pix.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0f0f10;color:#f5f5f5;line-height:1.5}
+a{color:#ff7a1a}header{position:sticky;top:0;background:#0f0f10;border-bottom:1px solid #2a2a2a;z-index:10}
+.nav{max-width:1100px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-weight:900;font-size:22px;letter-spacing:.5px}.logo span{color:#ff7a1a}
+.nav a{color:#ddd;text-decoration:none;margin-left:14px;font-size:14px}.nav a:hover{color:#fff}
+main{max-width:1100px;margin:0 auto;padding:24px 18px 60px}
+.hero{background:linear-gradient(135deg,#1c1c1e,#2a1200);border:1px solid #333;border-radius:16px;padding:28px}
+.hero h1{margin:0 0 8px;font-size:32px}.hero p{margin:6px 0;color:#ddd}
+.badge{display:inline-block;background:#ff7a1a;color:#000;font-weight:800;padding:4px 10px;border-radius:999px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:20px}
+.card{background:#1a1a1c;border:1px solid #2e2e2e;border-radius:14px;padding:18px}
+.card h3{margin:0 0 6px}.price{font-size:20px;font-weight:900;margin:10px 0}
+label{font-size:13px;color:#bbb;display:block;margin-top:10px}
+select,input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;margin-top:4px}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-weight:800;background:#ff7a1a;color:#000}
+button.secondary{background:#222;color:#fff;border:1px solid #444}
+button:hover{opacity:.9}
+.colors{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.swatch{width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.swatch.selected{border-color:#ff7a1a}
+.cart{background:#1a1a1c;border:1px solid #2e2e2e;border-radius:14px;padding:18px;margin-top:24px}
+.cart-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #2a2a2a}
+.pix-box{background:#111;border:1px dashed #ff7a1a;border-radius:12px;padding:16px;margin-top:14px}
+.pix-key{font-family:ui-monospace,monospace;word-break:break-all;background:#000;padding:10px;border-radius:8px}
+footer{color:#aaa;font-size:13px;margin-top:30px}
+.notice{background:#221a00;border:1px solid #5a4300;border-radius:12px;padding:14px;margin-top:20px;color:#ffe9b0}
+@media(max-width:640px){.hero h1{font-size:26px}.nav a{margin-left:8px}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<div class="logo">Bohrer <span>3D</span></div>
+<nav><a href="#produtos">Produtos</a><a href="#cores">Cores</a><a href="#carrinho">Carrinho</a><a href="admin.html">Aprovar produto</a></nav>
+</div></header>
+<main>
+<section class="hero">
+<span class="badge">Nome provisório</span>
+<h1>Impressão 3D personalizada</h1>
+<p>Peças sob encomenda, de uma cor. Tech e decoração, do tamanho que tu precisar.</p>
+<p><strong>Novo Hamburgo, RS · Envio para todo o Brasil · Pagamento só por Pix (por enquanto)</strong></p>
+<p>WhatsApp para pedidos e comprovantes: <a href="https://wa.me/5551997505450" target="_blank" rel="noopener">(51) 99750-5450</a></p>
+</section>
+
+<div class="notice"><strong>Como funciona:</strong> tu escolhe o tipo de peça e a cor, pede o orçamento no WhatsApp, a gente confirma preço e prazo, e aí tu paga por Pix. Produto pronto com preço fechado aparece na vitrine com o valor — produto sem preço é sempre “sob consulta”, nunca inventado.</div>
+
+<h2 id="produtos">Produtos</h2>
+<div class="grid" id="productGrid"></div>
+
+<h2 id="cores">Cores de filamento em estoque</h2>
+<div id="colorList"></div>
+<p style="color:#aaa;font-size:14px">Preto e branco estão com pouco em estoque no momento. As outras cores seguem o estoque informado na página do produto.</p>
+
+<section class="cart" id="carrinho">
+<h2>Carrinho e checkout — só Pix</h2>
+<div id="cartItems"><p style="color:#aaa">Teu carrinho está vazio. Adiciona um item acima.</p></div>
+<label>Nome
+<input id="buyerName" placeholder="Teu nome"></label>
+<label>Observação do pedido (tamanho, detalhes da peça, etc.)
+<textarea id="orderNote" rows="3" placeholder="Ex.: suporte para fone, 15 cm, na cor laranja"></textarea></label>
+<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+<button onclick="checkout()">Fechar pedido no Pix</button>
+<button class="secondary" onclick="clearCart()">Limpar carrinho</button>
+</div>
+<div id="checkoutBox" style="display:none">
+<div class="pix-box">
+<h3>Pagamento por Pix</h3>
+<p>Chave Pix (CNPJ):</p>
+<div class="pix-key" id="pixKey"></div>
+<p><button onclick="copyPix()">Copiar chave Pix</button></p>
+<p id="orderSummary"></p>
+<p><strong>Depois de pagar, manda o comprovante no WhatsApp (51) 99750-5450.</strong> O pedido só é confirmado após o comprovante — não é pagamento automático no site.</p>
+<p><a id="waOrder" href="#" target="_blank" rel="noopener"><button>Enviar pedido no WhatsApp</button></a></p>
+</div>
+</div>
+</section>
+
+<footer>
+<p>Bohrer 3D — nome provisório, até a definição final da marca. Loja em conjunto com a Eletrônica Digital (parceria a definir).</p>
+<p>Catálogo: os produtos aprovados ficam em <code>products.json</code> no repositório. Aprovar um card = adicionar o produto nesse arquivo e publicar — cada push na <code>main</code> redeploya a loja na Vercel automaticamente.</p>
+</footer>
+</main>
+<script>
+let products = [];
+let cart = [];
+let selectedColor = 'laranja';
+const colors = [
+  {id:'preto',name:'Preto',hex:'#1a1a1a',note:'pouco em estoque'},
+  {id:'branco',name:'Branco',hex:'#f2f2f2',note:'pouco em estoque'},
+  {id:'vermelho-silk',name:'Vermelho Silk',hex:'#c1121f',note:''},
+  {id:'laranja',name:'Laranja',hex:'#f77f00',note:''},
+  {id:'verde-militar',name:'Verde militar',hex:'#4a5d23',note:''},
+];
+async function load(){
+  try{
+    const r = await fetch('products.json');
+    const data = await r.json();
+    products = (data.products||[]).filter(p=>p.approved!==false);
+    document.getElementById('pixKey').textContent = data.pix_key || '';
+    window.__pixKey = data.pix_key || '';
+  }catch(e){
+    products = [
+      {id:'personalizada',name:'Impressão 3D personalizada',category:'Sob encomenda',description:'Peça sob encomenda, de uma cor. Manda a ideia, a foto ou o arquivo e a gente orça antes de imprimir.',price:null,price_label:'Sob consulta'},
+      {id:'peca-tecnica',name:'Peça técnica sob encomenda',category:'Tech / peças',description:'Suportes, peças de reposição, organizadores e peças funcionais.',price:null,price_label:'Sob consulta'},
+      {id:'decoracao',name:'Decoração sob encomenda',category:'Decoração',description:'Vasos, luminárias, figuras e objetos decorativos, de uma cor.',price:null,price_label:'Sob consulta'},
+    ];
+  }
+  renderProducts(); renderColors(); renderCart();
+}
+function renderProducts(){
+  document.getElementById('productGrid').innerHTML = products.map(p=>`
+    <article class="card">
+      <div style="font-size:13px;color:#ff7a1a;font-weight:700">${p.category||''}</div>
+      <h3>${p.name}</h3>
+      <p>${p.description||''}</p>
+      <div class="price">${p.price ? 'R$ '+Number(p.price).toFixed(2).replace('.',',') : (p.price_label||'Sob consulta')}</div>
+      <label>Cor
+        <select id="color-${p.id}">${colors.map(c=>`<option value="${c.id}" ${c.id===selectedColor?'selected':''}>${c.name}</option>`).join('')}</select>
+      </label>
+      <div style="margin-top:12px"><button onclick="addToCart('${p.id}')">Adicionar</button></div>
+    </article>`).join('');
+}
+function renderColors(){
+  document.getElementById('colorList').innerHTML = '<div class="colors">' + colors.map(c=>`<div title="${c.name}${c.note?' — '+c.note:''}" class="swatch ${c.id===selectedColor?'selected':''}" style="background:${c.hex}" onclick="selectedColor='${c.id}';renderColors()"></div>`).join('') + '</div><p>'+colors.map(c=>c.name+(c.note?' ('+c.note+')':'')).join(' · ')+'</p>';
+}
+function addToCart(id){
+  const p = products.find(x=>x.id===id); if(!p) return;
+  const colorEl = document.getElementById('color-'+id);
+  const color = colorEl ? colorEl.value : selectedColor;
+  cart.push({id:p.id,name:p.name,color,price:p.price||null});
+  renderCart();
+  document.getElementById('carrinho').scrollIntoView({behavior:'smooth'});
+}
+function renderCart(){
+  const el = document.getElementById('cartItems');
+  if(!cart.length){ el.innerHTML = '<p style="color:#aaa">Teu carrinho está vazio. Adiciona um item acima.</p>'; return; }
+  el.innerHTML = cart.map((item,i)=>`<div class="cart-item"><span>${item.name} — ${item.color}</span><span>${item.price ? 'R$ '+Number(item.price).toFixed(2).replace('.',',') : 'Sob consulta'} <button class="secondary" onclick="cart.splice(${i},1);renderCart()">Remover</button></span></div>`).join('');
+}
+function clearCart(){ cart=[]; renderCart(); document.getElementById('checkoutBox').style.display='none'; }
+function checkout(){
+  const name = document.getElementById('buyerName').value.trim();
+  const note = document.getElementById('orderNote').value.trim();
+  if(!cart.length){ alert('Adiciona um item no carrinho antes de fechar o pedido.'); return; }
+  const priced = cart.filter(i=>i.price);
+  const total = priced.reduce((s,i)=>s+i.price,0);
+  const summary = cart.map(i=>`• ${i.name} (${i.color}) — ${i.price ? 'R$ '+Number(i.price).toFixed(2).replace('.',',') : 'Sob consulta'}`).join('\n');
+  const hasUnpriced = cart.some(i=>!i.price);
+  document.getElementById('orderSummary').innerHTML =
+    '<strong>Resumo do pedido:</strong><br>' + summary.replace(/\n/g,'<br>') +
+    (total ? '<br><strong>Total (itens com preço): R$ '+total.toFixed(2).replace('.',',')+'</strong>' : '') +
+    (hasUnpriced ? '<br><em>Itens “sob consulta” não entram no total: o valor é confirmado no WhatsApp antes do Pix.</em>' : '');
+  const msg = encodeURIComponent(`Olá, Bohrer 3D! Quero fechar um pedido:\n${summary}\n${name?('Nome: '+name+'\n'):''}${note?('Observação: '+note+'\n'):''}Pagamento por Pix.`);
+  document.getElementById('waOrder').href = 'https://wa.me/5551997505450?text='+msg;
+  document.getElementById('checkoutBox').style.display='block';
+  document.getElementById('checkoutBox').scrollIntoView({behavior:'smooth'});
+}
+function copyPix(){
+  const key = window.__pixKey || document.getElementById('pixKey').textContent;
+  navigator.clipboard.writeText(key).then(()=>alert('Chave Pix copiada.'));
+}
+load();
+</script>
+</body>
+</html>
